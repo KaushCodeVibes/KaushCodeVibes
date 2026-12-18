@@ -41,8 +41,6 @@
       width="100%"
     />
   </picture>
-  <br />
-  <sub>Auto-generated daily from the contribution calendar via GitHub Actions (<code>Platane/snk/svg-only@v3</code> → <code>output</code> branch).</sub>
 </div>
 
 ---
