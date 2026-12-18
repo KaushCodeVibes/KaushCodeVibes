@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="Kaustubh S Sandeep — AI and Data Science Undergraduate, Aspiring AI/ML Engineer">
+  <defs>
+    <linearGradient id="bg-grad-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <radialGradient id="glow-blue-light" cx="82%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#0969da" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#0969da" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-indigo-light" cx="18%" cy="85%" r="45%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accent-line-light" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0969da" />
+      <stop offset="50%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#1a7f37" />
+    </linearGradient>
+    <pattern id="dot-grid-light" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.65" />
+    </pattern>
+  </defs>
+
+  <!-- Base Container -->
+  <rect x="1" y="1" width="958" height="218" rx="16" fill="url(#bg-grad-light)" stroke="#d0d7de" stroke-width="1.5" />
+  <rect x="2" y="2" width="956" height="216" rx="15" fill="url(#dot-grid-light)" opacity="0.6" />
+  <rect x="2" y="2" width="956" height="216" rx="15" fill="url(#glow-blue-light)" />
+  <rect x="2" y="2" width="956" height="216" rx="15" fill="url(#glow-indigo-light)" />
+
+  <!-- Top Accent Bar -->
+  <rect x="36" y="1" width="180" height="3" rx="1.5" fill="url(#accent-line-light)" />
+
+  <!-- Right Side Neural Graph Motif -->
+  <g transform="translate(708, 26)" opacity="0.96">
+    <rect x="0" y="0" width="216" height="168" rx="12" fill="#ffffff" fill-opacity="0.9" stroke="#d0d7de" stroke-width="1" />
+
+    <!-- Neural Network Connections -->
+    <g stroke="#0969da" stroke-opacity="0.25" stroke-width="1.2">
+      <line x1="36" y1="42" x2="108" y2="34" />
+      <line x1="36" y1="42" x2="108" y2="76" />
+      <line x1="36" y1="84" x2="108" y2="34" />
+      <line x1="36" y1="84" x2="108" y2="76" />
+      <line x1="36" y1="84" x2="108" y2="118" />
+      <line x1="36" y1="126" x2="108" y2="76" />
+      <line x1="36" y1="126" x2="108" y2="118" />
+
+      <line x1="108" y1="34" x2="180" y2="56" />
+      <line x1="108" y1="34" x2="180" y2="98" />
+      <line x1="108" y1="76" x2="180" y2="56" />
+      <line x1="108" y1="76" x2="180" y2="98" />
+      <line x1="108" y1="118" x2="180" y2="56" />
+      <line x1="108" y1="118" x2="180" y2="98" />
+    </g>
+
+    <!-- Input Layer Nodes -->
+    <circle cx="36" cy="42" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2" />
+    <circle cx="36" cy="84" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2" />
+    <circle cx="36" cy="126" r="5" fill="#ffffff" stroke="#0969da" stroke-width="2" />
+
+    <!-- Hidden Layer Nodes -->
+    <circle cx="108" cy="34" r="5.5" fill="#ffffff" stroke="#6366f1" stroke-width="2" />
+    <circle cx="108" cy="76" r="6" fill="#eef2ff" stroke="#6366f1" stroke-width="2">
+      <animate attributeName="r" values="5.5;7;5.5" dur="3.6s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="108" cy="118" r="5.5" fill="#ffffff" stroke="#6366f1" stroke-width="2" />
+
+    <!-- Output Layer Nodes -->
+    <circle cx="180" cy="56" r="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2" />
+    <circle cx="180" cy="98" r="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2" />
+
+    <!-- Footer Label Inside Card -->
+    <line x1="16" y1="142" x2="200" y2="142" stroke="#d0d7de" stroke-width="1" />
+    <circle cx="24" cy="155" r="3" fill="#1a7f37">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.4s" repeatCount="indefinite" />
+    </circle>
+    <text x="34" y="158" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">
+      @KaushCodeVibes
+    </text>
+  </g>
+
+  <!-- Left Content -->
+  <g transform="translate(36, 34)">
+    <!-- Role Badge -->
+    <rect x="0" y="0" width="276" height="26" rx="13" fill="#eff6ff" stroke="#0969da" stroke-opacity="0.35" stroke-width="1" />
+    <circle cx="15" cy="13" r="3.5" fill="#0969da" />
+    <text x="27" y="17" fill="#0969da" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="0.8">
+      AI &amp; DATA SCIENCE UNDERGRADUATE
+    </text>
+
+    <!-- Display Name -->
+    <text x="0" y="72" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.5">
+      Kaustubh S Sandeep
+    </text>
+
+    <!-- Subtitle -->
+    <text x="0" y="102" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="500">
+      Aspiring AI/ML Engineer  &#183;  Computer Vision  &#183;  Deep Learning  &#183;  Data Science
+    </text>
+
+    <!-- Core Stack Pills -->
+    <g transform="translate(0, 124)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="500">
+      <rect x="0" y="0" width="68" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" />
+      <text x="34" y="17" text-anchor="middle" fill="#1f2328">Python</text>
+
+      <rect x="76" y="0" width="76" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" />
+      <text x="114" y="17" text-anchor="middle" fill="#1f2328">PyTorch</text>
+
+      <rect x="160" y="0" width="76" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" />
+      <text x="198" y="17" text-anchor="middle" fill="#1f2328">YOLO26s</text>
+
+      <rect x="244" y="0" width="76" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" />
+      <text x="282" y="17" text-anchor="middle" fill="#1f2328">FastAPI</text>
+
+      <rect x="328" y="0" width="96" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" />
+      <text x="376" y="17" text-anchor="middle" fill="#1f2328">PostgreSQL</text>
+
+      <rect x="432" y="0" width="88" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" />
+      <text x="476" y="17" text-anchor="middle" fill="#1f2328">Streamlit</text>
+    </g>
+  </g>
+</svg>
