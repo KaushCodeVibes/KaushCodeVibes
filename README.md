@@ -12,7 +12,9 @@
 
 <div align="center">
   <br />
-  <code>GitHub: @KaushCodeVibes</code> &nbsp;·&nbsp; <code>Focus: AI &amp; Data Science</code> &nbsp;·&nbsp; <code>Role: Aspiring AI/ML Engineer</code>
+  <img src="https://img.shields.io/badge/GitHub-@KaushCodeVibes-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub @KaushCodeVibes" />
+  <img src="https://img.shields.io/badge/Focus-AI%20%26%20Data%20Science-38bdf8?style=flat-square&labelColor=0d1117" alt="Focus: AI & Data Science" />
+  <img src="https://img.shields.io/badge/Role-Aspiring%20AI%2FML%20Engineer-34d399?style=flat-square&labelColor=0d1117" alt="Aspiring AI/ML Engineer" />
 </div>
 
 ---
@@ -126,19 +128,45 @@ I am **Kaustubh S Sandeep**, an **AI & Data Science Undergraduate** and **Aspiri
 
 ### AI, Machine Learning & Computer Vision
 
-`Python` · `PyTorch` · `Ultralytics YOLO` · `OpenCV` · `Scikit-Learn` · `ByteTrack`
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" />
+  <img src="https://img.shields.io/badge/Ultralytics_YOLO-00FFFF?style=flat-square&logo=yolo&logoColor=black" alt="Ultralytics YOLO" />
+  <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV" />
+  <img src="https://img.shields.io/badge/Scikit--Learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="Scikit-Learn" />
+  <img src="https://img.shields.io/badge/ByteTrack-161b22?style=flat-square&labelColor=0d1117" alt="ByteTrack" />
+</p>
 
 ### Data Science, Analytics & Visualization
 
-`Pandas` · `NumPy` · `SciPy` · `Plotly` · `Streamlit` · `Jupyter`
+<p>
+  <img src="https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white" alt="Pandas" />
+  <img src="https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white" alt="NumPy" />
+  <img src="https://img.shields.io/badge/SciPy-8CAAE6?style=flat-square&logo=scipy&logoColor=white" alt="SciPy" />
+  <img src="https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white" alt="Plotly" />
+  <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit" />
+  <img src="https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white" alt="Jupyter" />
+</p>
 
 ### Backend, Databases & Spatial Systems
 
-`FastAPI` · `PostgreSQL` · `PostGIS`
+<p>
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/PostGIS-336791?style=flat-square&logo=postgresql&logoColor=white" alt="PostGIS" />
+</p>
 
 ### Languages & Infrastructure
 
-`React 19` · `TypeScript` · `Tailwind CSS` · `Leaflet` · `Java` · `Docker` · `Git`
+<p>
+  <img src="https://img.shields.io/badge/React_19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white" alt="Leaflet" />
+  <img src="https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white" alt="Git" />
+</p>
 
 ---
 
