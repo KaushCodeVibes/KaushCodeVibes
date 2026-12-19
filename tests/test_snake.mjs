@@ -9,7 +9,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  SEGMENT_OFFSETS,
   THEMES,
   computeDateWindow,
   daysToWeeks,
@@ -27,12 +26,14 @@ function assertEatingSvg(svg, themeKey, expectedActiveCells) {
   assert.ok(svg.endsWith("</svg>"), `${themeKey}: must end with </svg>`);
   assert.ok(!/<script|<foreignobject|javascript:|onload=|onerror=/i.test(svg), `${themeKey}: unsafe SVG content`);
 
-  // Verify exact theme colors
+  // Verify exact theme colors (including red snake color)
   for (const c of theme.drawOptions.colorDots) {
     assert.ok(svg.includes(c), `${themeKey}: missing dot color ${c}`);
   }
-  assert.ok(svg.includes(theme.headFill), `${themeKey}: missing head color ${theme.headFill}`);
-  assert.ok(svg.includes(theme.bodyStart), `${themeKey}: missing body color ${theme.bodyStart}`);
+  assert.ok(
+    svg.includes(`--cs:${theme.drawOptions.colorSnake}`),
+    `${themeKey}: missing official --cs snake color ${theme.drawOptions.colorSnake}`,
+  );
 
   // Verify eating animations: green cells animate from --c{1..4} -> --ce
   const allCellAnims = svg.match(/@keyframes c[0-9a-z]+\{(?:[^{}]|\{[^{}]*\})*\}/g) || [];
@@ -48,21 +49,21 @@ function assertEatingSvg(svg, themeKey, expectedActiveCells) {
     assert.ok(svg.includes('class="u '), `${themeKey}: missing eating progress bar (.u)`);
   }
 
-  // Verify smooth connected 10-node snake body + distinct head with eye dot
-  assert.ok(svg.includes("@keyframes snake-head{"), `${themeKey}: missing shared @keyframes snake-head`);
-  assert.ok(svg.includes("animation:snake-head "), `${themeKey}: missing snake animation binding`);
-  assert.ok(svg.includes('class="s s0" style="animation-delay:0.0ms"'), `${themeKey}: head s0 must lead at 0.0ms to match eating timestamps`);
-  assert.ok(svg.includes("animation-delay:-"), `${themeKey}: missing negative wrap-behind animation-delay offsets for tail`);
-  const headMatches = svg.match(/<g class="s s0"/g) || [];
-  const bodyMatches = svg.match(/<rect class="s s\d+"/g) || [];
-  assert.equal(headMatches.length, 1, `${themeKey}: expected 1 head <g>`);
-  assert.equal(bodyMatches.length, SEGMENT_OFFSETS.length - 1, `${themeKey}: expected ${SEGMENT_OFFSETS.length - 1} body rects`);
-  assert.ok(svg.includes("<circle "), `${themeKey}: expected head eye dot`);
+  // Verify exact unmodified official Platane/snk 4-segment snake & @keyframes s0..s3
+  const segMatches = svg.match(/<rect class="s s\d+"/g) || [];
+  assert.equal(segMatches.length, 4, `${themeKey}: expected official 4 snake rect segments, got ${segMatches.length}`);
+  for (let i = 0; i < 4; i++) {
+    assert.ok(svg.includes(`@keyframes s${i}{`), `${themeKey}: missing official @keyframes s${i}`);
+    assert.ok(svg.includes(`.s.s${i}{`), `${themeKey}: missing official .s.s${i} binding`);
+  }
+  assert.ok(!svg.includes("@keyframes snake-head{"), `${themeKey}: custom snake-head rewrite should be absent`);
+  assert.ok(!/<circle\b/i.test(svg), `${themeKey}: eye dot should be absent`);
+  assert.ok(!/<g class="s s0"/i.test(svg), `${themeKey}: head <g> wrapper should be absent`);
   assert.ok(!/class="layer-obstacles"/.test(svg), `${themeKey}: obsolete obstacle layer present`);
 
-  // Verify closed loop wrap back to start pose in @keyframes snake-head
-  const kf = /@keyframes snake-head\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(svg);
-  assert.ok(kf, `${themeKey}: could not parse snake-head keyframes`);
+  // Verify closed loop wrap back to start pose in @keyframes s0
+  const kf = /@keyframes s0\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(svg);
+  assert.ok(kf, `${themeKey}: could not parse s0 keyframes`);
   assert.ok(kf[1].includes("0%"), `${themeKey}: missing 0% keyframe`);
   assert.ok(/0%,\d+(\.\d+)?%\{/.test(kf[1]) || kf[1].includes("100%"), `${themeKey}: missing closing loop keyframe`);
 }

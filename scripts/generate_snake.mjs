@@ -1,15 +1,12 @@
 #!/usr/bin/env node
 /**
- * Generate GitHub contribution snake SVGs using the official Platane/snk
- * (generate-snake-animation@3.5.0) eating gameplay solver & cell renderer,
- * paired with:
+ * Generate GitHub contribution snake SVGs using the exact, unmodified
+ * official Platane/snk (generate-snake-animation@3.5.0) renderer with a
+ * red snake palette, paired with:
  *   1. Timezone-safe rolling contribution window ending at UTC today + 1 day
  *      so commits already indexed on the next calendar date (e.g., IST +05:30
  *      between 00:00 and 05:30 AM) are never truncated off the grid.
  *   2. GraphQL primary fetch (using GITHUB_TOKEN) + public HTML fallback.
- *   3. Smooth connected ribbon snake body sharing Platane/snk's exact s0
- *      keyframes via negative animation-delay, with a distinct rounded head
- *      and subtle eye dot (preserving exact cell-eating & progress-bar sync).
  */
 
 import http from "node:http";
@@ -38,12 +35,8 @@ export const THEMES = {
       colorDotBorder: "#1b1f230a",
       colorEmpty: "#ebedf0",
       colorDots: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
-      colorSnake: "#0969da",
+      colorSnake: "#dc2626",
     },
-    headFill: "#0550ae",
-    bodyStart: "#0969da",
-    bodyEnd: "#3b82f6",
-    eyeFill: "#eff6ff",
   },
   dark: {
     filename: "github-contribution-grid-snake-dark.svg",
@@ -55,17 +48,11 @@ export const THEMES = {
       colorDotBorder: "#1b1f230a",
       colorEmpty: "#161b22",
       colorDots: ["#161b22", "#01311f", "#034525", "#0f6d31", "#00c647"],
-      colorSnake: "#38bdf8",
+      colorSnake: "#ef4444",
     },
-    headFill: "#bae6fd",
-    bodyStart: "#38bdf8",
-    bodyEnd: "#0284c7",
-    eyeFill: "#0c4a6e",
   },
 };
 
-// 10 overlapping visual nodes spanning 2.88 cells behind head (<= 3.0 tail span)
-export const SEGMENT_OFFSETS = [0.0, 0.32, 0.64, 0.96, 1.28, 1.6, 1.92, 2.24, 2.56, 2.88];
 export const DEFAULT_STEP_MS = 100;
 
 /**
@@ -283,87 +270,10 @@ export async function fetchCalendar(username, token, win = computeDateWindow()) 
   return fetchCalendarPublicHtml(username, win);
 }
 
-function hexLerp(c1, c2, t) {
-  const p = (h, i) => parseInt(h.slice(i, i + 2), 16);
-  const r = Math.round(p(c1, 1) + (p(c2, 1) - p(c1, 1)) * t);
-  const g = Math.round(p(c1, 3) + (p(c2, 3) - p(c1, 3)) * t);
-  const b = Math.round(p(c1, 5) + (p(c2, 5) - p(c1, 5)) * t);
-  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-}
-
 /**
- * Keep 100% of Platane/snk's exact grid, green-cell eating animations,
- * progress bar, route, and viewBox; replace only the 4 separated snake rects
- * with a smooth 10-node overlapping ribbon sharing Platane/snk's @keyframes s0
- * via negative animation-delay, plus a distinct rounded head with eye dot.
- */
-export function enhanceSnakeSvg(rawSvg, theme, calMeta, stepMs = DEFAULT_STEP_MS) {
-  const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(rawSvg);
-  if (!styleMatch) throw new Error("Missing <style> in Platane/snk SVG.");
-  const css = styleMatch[1];
-
-  const durMatch = /\.s\{[^}]*animation:none linear (\d+)ms infinite/.exec(css);
-  const durationMs = durMatch ? Number(durMatch[1]) : 1000;
-  const s0AnimMatch = /@keyframes s0\{(?:[^{}]|\{[^{}]*\})*\}/.exec(css);
-  if (!s0AnimMatch) throw new Error("Missing @keyframes s0 in Platane/snk SVG.");
-
-  // Strip old per-segment .s, .s.s*, and @keyframes s* rules while keeping all .c/.u rules intact
-  let cleanedCss = css
-    .replace(/\.s\{[^}]*\}/g, "")
-    .replace(/@keyframes s\d+\{(?:[^{}]|\{[^{}]*\})*\}/g, "")
-    .replace(/\.s\.s\d+\{[^}]*\}/g, "");
-
-  // Ensure exact s0 keyframes wrap seamlessly from 0% to 100%
-  const s0Keyframes = s0AnimMatch[0].replace("@keyframes s0{", "@keyframes snake-head{");
-  const newSnakeCss = [
-    s0Keyframes,
-    `.s{shape-rendering:geometricPrecision;animation:snake-head ${durationMs}ms linear infinite;will-change:transform}`,
-  ].join("");
-  cleanedCss += newSnakeCss;
-
-  const cellSize = theme.drawOptions.sizeCell;
-  const nodes = [];
-  const total = SEGMENT_OFFSETS.length;
-  for (let idx = total - 1; idx >= 0; idx--) {
-    const frac = idx / Math.max(1, total - 1);
-    // Negative CSS animation-delay fast-forwards into the cycle, so to trail
-    // behind the head (idx=0 at 0ms, matching Platane/snk's exact .c/.u eating
-    // timestamps), tail node k uses -(durationMs - offset * stepMs).
-    const delayMs = idx === 0 ? 0 : -(durationMs - SEGMENT_OFFSETS[idx] * stepMs);
-    if (idx === 0) {
-      const sz = 12.2;
-      const off = ((cellSize - sz) / 2).toFixed(1);
-      nodes.push(
-        `<g class="s s0" style="animation-delay:${delayMs.toFixed(1)}ms">` +
-          `<rect x="${off}" y="${off}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}" rx="4.2" ry="4.2" fill="${theme.headFill}" stroke="${theme.bodyStart}" stroke-width="0.9"/>` +
-          `<circle cx="${(cellSize / 2).toFixed(1)}" cy="${(cellSize / 2).toFixed(1)}" r="1.5" fill="${theme.eyeFill}"/>` +
-          `</g>`,
-      );
-    } else {
-      const sz = 11.2 - 5.4 * frac ** 1.15;
-      const off = ((cellSize - sz) / 2).toFixed(1);
-      const rad = Math.max(2.6, sz * 0.42).toFixed(1);
-      const fill = hexLerp(theme.bodyStart, theme.bodyEnd, frac);
-      const opacity = (1.0 - 0.38 * frac ** 1.2).toFixed(2);
-      nodes.push(
-        `<rect class="s s${idx}" x="${off}" y="${off}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}" rx="${rad}" ry="${rad}" style="fill:${fill};opacity:${opacity};animation-delay:${delayMs.toFixed(1)}ms"/>`,
-      );
-    }
-  }
-
-  let updated = rawSvg.replace(styleMatch[0], `<style>${cleanedCss}</style>`);
-  updated = updated.replace(/<rect class="s s\d+"[^>]*\/>/g, "");
-  updated = updated.replace("</svg>", `${nodes.join("")}</svg>`);
-  updated = updated.replace(
-    /<desc>[^<]*<\/desc>/,
-    `<desc>Generated with https://github.com/Platane/snk (eating gameplay, through=${calMeta.maxDate}, total=${calMeta.totalContributions})</desc>`,
-  );
-  return updated;
-}
-
-/**
- * Run Platane/snk's official generateSnakeAnimation engine against an ephemeral
- * in-memory GraphQL bridge backed by our timezone-safe fetched calendar weeks.
+ * Run Platane/snk's official generateSnakeAnimation engine unmodified against
+ * an ephemeral in-memory GraphQL bridge backed by our timezone-safe fetched
+ * calendar weeks.
  */
 export async function generateEatingSnakes(calData, username = "KaushCodeVibes", stepMs = DEFAULT_STEP_MS) {
   const server = http.createServer((req, res) => {
@@ -411,7 +321,7 @@ export async function generateEatingSnakes(calData, username = "KaushCodeVibes",
     themeKeys.forEach((k, i) => {
       results[k] = {
         filename: THEMES[k].filename,
-        svg: enhanceSnakeSvg(rawSvgs[i], THEMES[k], calData, stepMs),
+        svg: rawSvgs[i],
       };
     });
     return results;
@@ -458,8 +368,8 @@ async function main() {
         active_days: calData.activeDays,
         total_contributions: calData.totalContributions,
         weeks: calData.weeks.length,
-        gameplay: "platane_snk_eating",
-        snake_nodes: SEGMENT_OFFSETS.length,
+        gameplay: "platane_snk_official",
+        snake_colors: { light: THEMES.light.drawOptions.colorSnake, dark: THEMES.dark.drawOptions.colorSnake },
         step_ms: stepMs,
       },
       null,
