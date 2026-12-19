@@ -1,0 +1,17 @@
+{
+  "name": "kaushcodevibes-profile-snake",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Generates theme-aware GitHub contribution snake SVGs using Platane/snk with timezone-safe date windowing and a smooth connected snake body.",
+  "scripts": {
+    "generate": "node scripts/generate_snake.mjs --username KaushCodeVibes --output-dir dist",
+    "test:snake": "node tests/test_snake.mjs",
+    "test:worker": "node tests/test_worker.mjs",
+    "test:live": "node tests/test_snake.mjs --live",
+    "test": "node tests/test_snake.mjs && node tests/test_worker.mjs"
+  },
+  "dependencies": {
+    "generate-snake-animation": "3.5.0"
+  }
+}

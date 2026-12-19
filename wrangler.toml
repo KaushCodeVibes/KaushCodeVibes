@@ -1,0 +1,14 @@
+name = "kaushcodevibes-snake-webhook"
+main = "worker/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[vars]
+ALLOWED_OWNER = "KaushCodeVibes"
+PROFILE_REPO = "KaushCodeVibes"
+DISPATCH_EVENT_TYPE = "contribution_update"
+
+# Secrets MUST be configured using Wrangler (never commit values here):
+#   npx wrangler secret put GITHUB_APP_ID
+#   npx wrangler secret put GITHUB_APP_PRIVATE_KEY
+#   npx wrangler secret put GITHUB_WEBHOOK_SECRET

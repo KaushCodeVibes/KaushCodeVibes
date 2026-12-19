@@ -1,23 +1,28 @@
 name: Update Contribution Snake
 
 on:
-  # Run automatically every 24 hours (00:00 UTC)
-  schedule:
-    - cron: "0 0 * * *"
+  # Event-driven instant update when any configured source repository pushes
+  repository_dispatch:
+    types: [contribution_update]
 
-  # Allow manual runs from the GitHub Actions tab
-  workflow_dispatch:
-
-  # Run on every push to the main branch
+  # Direct update when pushing to this profile repository
   push:
     branches:
       - main
 
+  # Manual trigger from the GitHub Actions tab
+  workflow_dispatch:
+
+  # Fallback scheduled sync every 3 hours at an off-peak minute
+  schedule:
+    - cron: "17 */3 * * *"
+
 permissions:
   contents: write
 
+# Single shared concurrency group across all trigger types to prevent conflicting publishes
 concurrency:
-  group: contribution-snake-${{ github.ref }}
+  group: contribution-snake
   cancel-in-progress: true
 
 jobs:
@@ -30,16 +35,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Generate obstacle-avoiding contribution snake SVGs
+      # Give GitHub a few seconds to index a freshly pushed cross-repo commit
+      - name: Wait briefly for contribution indexing on dispatch
+        if: github.event_name == 'repository_dispatch'
+        run: sleep 5
+
+      - name: Install generator dependency
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Platane/snk eating contribution snake SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 scripts/generate_obstacle_snake.py \
+          node scripts/generate_snake.mjs \
             --username "${{ github.repository_owner }}" \
             --output-dir dist
 
       # Official output-branch publishing approach (never commits to main)
-      - name: Push github-contribution-grid-snake.svg to the output branch
+      - name: Push contribution snake SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v5
         with:
           target_branch: output

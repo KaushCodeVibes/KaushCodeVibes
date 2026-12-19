@@ -12,6 +12,10 @@ dist/
 # Environment / secrets
 .env
 .env.*
+*.pem
+*.key
+.dev.vars
+.wrangler/
 
 # Python cache
 __pycache__/
