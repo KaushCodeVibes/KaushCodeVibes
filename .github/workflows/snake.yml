@@ -40,16 +40,13 @@ jobs:
         if: github.event_name == 'repository_dispatch'
         run: sleep 5
 
-      - name: Install generator dependency
-        run: npm install --no-audit --no-fund
-
-      - name: Generate Platane/snk eating contribution snake SVGs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          node scripts/generate_snake.mjs \
-            --username "${{ github.repository_owner }}" \
-            --output-dir dist
+      - name: Generate github-contribution-grid-snake.svg
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-contribution-grid-snake.svg
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
 
       # Official output-branch publishing approach (never commits to main)
       - name: Push contribution snake SVGs to output branch

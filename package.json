@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Generates theme-aware GitHub contribution snake SVGs using Platane/snk with timezone-safe date windowing and a smooth connected snake body.",
+  "description": "Official Platane/snk contribution snake workflow tests and centralized GitHub App webhook receiver.",
   "scripts": {
-    "generate": "node scripts/generate_snake.mjs --username KaushCodeVibes --output-dir dist",
+    "generate": "generate-snake-animation --github_user KaushCodeVibes --output dist/github-contribution-grid-snake.svg --output dist/github-contribution-grid-snake-dark.svg?palette=github-dark",
     "test:snake": "node tests/test_snake.mjs",
     "test:worker": "node tests/test_worker.mjs",
     "test:live": "node tests/test_snake.mjs --live",
