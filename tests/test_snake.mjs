@@ -9,7 +9,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  SNAKE_LENGTH,
   THEMES,
+  buildInGridRoute,
   computeDateWindow,
   daysToWeeks,
   fetchCalendar,
@@ -49,23 +51,53 @@ function assertEatingSvg(svg, themeKey, expectedActiveCells) {
     assert.ok(svg.includes('class="u '), `${themeKey}: missing eating progress bar (.u)`);
   }
 
-  // Verify exact unmodified official Platane/snk 4-segment snake & @keyframes s0..s3
+  // Verify 4 official-style tapered rounded-square segments sharing @keyframes snake-loop
   const segMatches = svg.match(/<rect class="s s\d+"/g) || [];
-  assert.equal(segMatches.length, 4, `${themeKey}: expected official 4 snake rect segments, got ${segMatches.length}`);
-  for (let i = 0; i < 4; i++) {
-    assert.ok(svg.includes(`@keyframes s${i}{`), `${themeKey}: missing official @keyframes s${i}`);
-    assert.ok(svg.includes(`.s.s${i}{`), `${themeKey}: missing official .s.s${i} binding`);
-  }
-  assert.ok(!svg.includes("@keyframes snake-head{"), `${themeKey}: custom snake-head rewrite should be absent`);
+  assert.equal(segMatches.length, SNAKE_LENGTH, `${themeKey}: expected ${SNAKE_LENGTH} snake rect segments, got ${segMatches.length}`);
+  assert.ok(svg.includes("@keyframes snake-loop{"), `${themeKey}: missing shared @keyframes snake-loop`);
+  assert.ok(svg.includes("animation:snake-loop "), `${themeKey}: missing snake animation binding`);
+  assert.ok(svg.includes('style="animation-delay:0.0ms"'), `${themeKey}: head s0 must lead at 0.0ms`);
+  assert.ok(svg.includes("animation-delay:-"), `${themeKey}: missing negative wrap-behind delay offsets for tail`);
   assert.ok(!/<circle\b/i.test(svg), `${themeKey}: eye dot should be absent`);
   assert.ok(!/<g class="s s0"/i.test(svg), `${themeKey}: head <g> wrapper should be absent`);
   assert.ok(!/class="layer-obstacles"/.test(svg), `${themeKey}: obsolete obstacle layer present`);
 
-  // Verify closed loop wrap back to start pose in @keyframes s0
-  const kf = /@keyframes s0\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(svg);
-  assert.ok(kf, `${themeKey}: could not parse s0 keyframes`);
-  assert.ok(kf[1].includes("0%"), `${themeKey}: missing 0% keyframe`);
-  assert.ok(/0%,\d+(\.\d+)?%\{/.test(kf[1]) || kf[1].includes("100%"), `${themeKey}: missing closing loop keyframe`);
+  // Verify closed loop closure (0% === 100%) and every keyframe stays strictly on valid grid coords
+  const kf = /@keyframes snake-loop\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(svg);
+  assert.ok(kf, `${themeKey}: could not parse snake-loop keyframes`);
+  const pts = [...kf[1].matchAll(/(\d+(?:\.\d+)?)%\{transform:translate\((-?\d+)px,(-?\d+)px\)\}/g)];
+  assert.ok(pts.length >= 2, `${themeKey}: expected >= 2 keyframes`);
+  assert.equal(pts[0][1], "0.000", `${themeKey}: missing 0.000% keyframe`);
+  assert.equal(pts[pts.length - 1][1], "100.000", `${themeKey}: missing 100.000% keyframe`);
+  assert.equal(pts[0][2], pts[pts.length - 1][2], `${themeKey}: loop x not closed`);
+  assert.equal(pts[0][3], pts[pts.length - 1][3], `${themeKey}: loop y not closed`);
+  for (const [, , tx, ty] of pts) {
+    assert.ok(Number(tx) >= 0, `${themeKey}: snake left grid on left edge (tx=${tx})`);
+    assert.ok(Number(ty) >= 0 && Number(ty) <= 6 * 16, `${themeKey}: snake left grid vertically (ty=${ty})`);
+  }
+}
+
+function assertRouteInvariants(calData, label) {
+  const { grid, path: routePath, eatSteps } = buildInGridRoute(calData);
+  const T = routePath.length;
+  assert.ok(T > 0, `${label}: route must be non-empty`);
+  const rowsVisited = new Set();
+  for (let t = 0; t < T; t++) {
+    const a = routePath[t];
+    const b = routePath[(t + 1) % T];
+    const keyA = `${a.x},${a.y}`;
+    assert.ok(grid.validMap.has(keyA), `${label}: step ${t} (${keyA}) is OUTSIDE valid calendar cells!`);
+    assert.ok(a.x >= 0 && a.x < grid.width && a.y >= 0 && a.y <= 6, `${label}: step ${t} out of grid bounds!`);
+    const manhattan = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+    assert.equal(manhattan, 1, `${label}: non-orthogonal jump at step ${t}: (${a.x},${a.y}) -> (${b.x},${b.y})`);
+    rowsVisited.add(a.y);
+  }
+  assert.equal(eatSteps.size, grid.foodCells.length, `${label}: not all green cells eaten (${eatSteps.size}/${grid.foodCells.length})`);
+  // Confirm lively wave movement across multiple rows (not a flat top-row sprint)
+  if (grid.width >= 10) {
+    assert.ok(rowsVisited.size >= 4, `${label}: route too flat (only ${rowsVisited.size} rows visited)`);
+  }
+  return { T, rowsVisited: rowsVisited.size, foodCount: grid.foodCells.length };
 }
 
 // Test 1: Timezone-safe date window boundary (UTC 2026-12-19 22:36Z -> includes 2026-12-20)
@@ -100,15 +132,38 @@ function assertEatingSvg(svg, themeKey, expectedActiveCells) {
     dayMap.set(d, { count, level, levelName: ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"][level] });
   }
   const { weeks, sortedDates } = daysToWeeks(dayMap);
-  const res = await generateEatingSnakes({
+  const calSynth = {
     weeks,
     maxDate: sortedDates[sortedDates.length - 1],
     totalContributions: active.reduce((s, x) => s + x[1], 0),
-  }, "test-user");
+  };
+  const invSynth = assertRouteInvariants(calSynth, "synthetic");
+  const res = await generateEatingSnakes(calSynth, "test-user");
   for (const k of ["light", "dark"]) {
     assertEatingSvg(res[k].svg, k, active.length);
   }
-  console.log(`[PASS] Synthetic eating test: ${active.length}/${active.length} green cells eaten in light & dark SVGs`);
+  console.log(`[PASS] Synthetic eating test: ${active.length}/${active.length} green cells eaten, ${invSynth.T} steps, ${invSynth.rowsVisited} rows, 0 out-of-grid`);
+
+  // Test 2b: Partial-week leaf cell + sparse 53-week wave + empty calendar
+  const sparseMap = new Map();
+  const sBase = new Date("2025-12-21T00:00:00Z");
+  for (let i = 0; i < 365; i++) {
+    const iso = new Date(sBase.getTime() + i * 86_400_000).toISOString().slice(0, 10);
+    sparseMap.set(iso, { count: 0, level: 0, levelName: "NONE" });
+  }
+  sparseMap.set("2026-12-20", { count: 5, level: 4, levelName: "FOURTH_QUARTILE" });
+  sparseMap.set("2026-01-14", { count: 2, level: 2, levelName: "SECOND_QUARTILE" });
+  const sparse = daysToWeeks(sparseMap);
+  const invSparse = assertRouteInvariants({ weeks: sparse.weeks, maxDate: "2026-12-20", totalContributions: 7 }, "sparse-leaf");
+  console.log(`[PASS] Sparse 53-week + leaf (52,0) test: ${invSparse.T} steps, ${invSparse.rowsVisited} rows, 0 out-of-grid`);
+
+  // Empty calendar safety
+  const emptyMap = new Map([...sparseMap.entries()].map(([k]) => [k, { count: 0, level: 0, levelName: "NONE" }]));
+  const emptyW = daysToWeeks(emptyMap);
+  const invEmpty = assertRouteInvariants({ weeks: emptyW.weeks, maxDate: "2026-12-20", totalContributions: 0 }, "empty");
+  const emptyRes = await generateEatingSnakes({ weeks: emptyW.weeks, maxDate: "2026-12-20", totalContributions: 0 }, "empty-user");
+  for (const k of ["light", "dark"]) assertEatingSvg(emptyRes[k].svg, k, 0);
+  console.log(`[PASS] Empty-calendar wave loop test: ${invEmpty.T} steps, ${invEmpty.rowsVisited} rows, 0 out-of-grid`);
 }
 
 // Test 3 (optional integration test): Live KaushCodeVibes calendar fetch & dist/ generation
@@ -131,6 +186,7 @@ if (RUN_LIVE) {
   const dec20Info = dec20 ? `, 2026-12-20 count=${dec20.contributionCount} level=${dec20.contributionLevel}` : "";
   console.log(`[PASS] Live calendar (${cal.source}): ${cal.minDate}..${cal.maxDate} (${cal.totalDays} days, ${cal.activeDays} active, total=${cal.totalContributions}${dec20Info})`);
 
+  const invLive = assertRouteInvariants(cal, "live");
   const liveRes = await generateEatingSnakes(cal, "KaushCodeVibes");
   const outDir = path.join(REPO, "dist");
   fs.mkdirSync(outDir, { recursive: true });
@@ -140,7 +196,7 @@ if (RUN_LIVE) {
   }
   assert.equal(liveRes.light.filename, "github-contribution-grid-snake.svg");
   assert.equal(liveRes.dark.filename, "github-contribution-grid-snake-dark.svg");
-  console.log(`[PASS] Live eating SVGs generated & validated: light=${liveRes.light.svg.length}B, dark=${liveRes.dark.svg.length}B`);
+  console.log(`[PASS] Live eating SVGs generated & validated: ${invLive.T} steps, ${invLive.rowsVisited} rows, 0 out-of-grid, light=${liveRes.light.svg.length}B, dark=${liveRes.dark.svg.length}B`);
 } else {
   console.log("[SKIP] Live GitHub calendar fetch (optional; run 'npm run test:live' to include)");
 }
